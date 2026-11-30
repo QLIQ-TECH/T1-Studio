@@ -196,6 +196,7 @@ export interface CmsWhyChooseT1Section {
 // ─── Testimonials ─────────────────────────────────────────────────────────────
 
 export interface CmsTestimonialItem {
+  personName?: string;
   clientName: string;
   designation: string;
   testimonial: string;
@@ -1387,17 +1388,15 @@ export interface CmsProjectDetailInfoSection {
 // ─── Project Detail Testimonial ──────────────────────────────────────────────
 
 export interface CmsProjectDetailTestimonialItem {
+  personName?: CmsBilingualText;
+  clientName?: CmsBilingualText;
+  designation?: CmsBilingualText;
   quote?: CmsBilingualText;
-  author?: CmsBilingualText;
-  authorRole?: CmsBilingualText;
-
-  badge?: CmsBilingualText;
-  readTime?: CmsBilingualText;
 
   image?: CmsImage;
-  avatar?: CmsImage;
 
   videoUrl?: string;
+  isVisible?: boolean;
 
   _id?: string;
 }

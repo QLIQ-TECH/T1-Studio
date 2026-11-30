@@ -1,3 +1,4 @@
+import { resolvePersonName } from "@/lib/testimonial-author";
 import type {
   CmsBilingualText,
   CmsHeroSection,
@@ -889,6 +890,7 @@ export const resolveTestimonials = (
           .map((item, i) => ({
             id: i,
             name: item.clientName,
+            role: resolvePersonName(item.personName),
             quote: item.testimonial,
             image: item.image.url,
             videoUrl: item.videoUrl,

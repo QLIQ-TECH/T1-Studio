@@ -1,3 +1,4 @@
+import { resolvePersonName } from "@/lib/testimonial-author";
 import type {
   CmsBlogListingSection,
   CmsProjectsFilters,
@@ -131,6 +132,7 @@ export const mapProjectsTestimonials = (
     .map((item, index) => ({
       id: index,
       name: getText(item.clientName, locale),
+      role: resolvePersonName(getText(item.personName, locale)),
       quote: getText(item.testimonial, locale),
       image: item.image?.url || "",
     })),
@@ -222,22 +224,20 @@ export const mapProjectTestimonials = (
   locale: string,
 ) =>
   (section.testimonials ?? [])
-    .filter(Boolean)
-    .map((item) => ({
-      quote: getText(item.quote, locale),
-      author: getText(item.author, locale),
-      authorRole: getText(item.authorRole, locale),
-      badge: getText(item.badge, locale),
-      readTime: getText(item.readTime, locale),
-      image: {
-        src: item.image?.url || "",
-        alt: getText(item.image?.alt, locale) || getText(item.author, locale),
-      },
-      avatar: {
-        src: item.avatar?.url || "",
-        alt: getText(item.avatar?.alt, locale) || getText(item.author, locale),
-      },
-    }))
+    .filter((item) => item && item.isVisible !== false)
+    .map((item) => {
+      const author = getText(item.clientName, locale);
+      return {
+        quote: getText(item.quote, locale),
+        author,
+        authorRole: resolvePersonName(getText(item.personName, locale)),
+        image: {
+          src: item.image?.url || "",
+          alt: getText(item.image?.alt, locale) || author,
+        },
+        videoUrl: item.videoUrl,
+      };
+    })
     .filter((item) => item.quote || item.author);
 
 export const mapProjectRelatedProjects = (
