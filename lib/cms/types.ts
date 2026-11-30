@@ -691,6 +691,9 @@ export interface CmsBlogProjectItem {
   status?: string;
   hasInnerPage?: boolean;
   kitchens?: number;
+  // Only meaningful when this card's category resolves to "Villa" (the
+  // "Private" tab) — "bespoke" or "b2c-kitchens".
+  privateGroup?: string;
 }
 
 export interface CmsBlogListingSection {

@@ -85,6 +85,7 @@ export const mapProjectItems = (
       propertyTypeKey: p.category || "",
       status: p.status || "",
       hasInnerPage:p.hasInnerPage,
+      privateGroup: p.privateGroup === "bespoke" ? "bespoke" : "b2c-kitchens",
     }));
 
 export const mapProjectsAllProjectsLabels = (

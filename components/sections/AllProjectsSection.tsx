@@ -58,6 +58,9 @@ export interface ProjectItem {
   status?: string;
   readTime?: string;
   hasInnerPage?: boolean;
+  // Only meaningful for cards shown under the "Private" tab — which
+  // Private sub-tab ("bespoke" or "b2c-kitchens") the card belongs to.
+  privateGroup?: "bespoke" | "b2c-kitchens";
 }
 
 export interface AllProjectsSectionProps {
@@ -289,9 +292,12 @@ export function AllProjectsSection({
   retailBeforeAfterNode,
 }: AllProjectsSectionProps) {
 
-  const [activeTab, setActiveTab] = useState<"private" | "retail">(
-    "private",
+  const [activeTab, setActiveTab] = useState<"commercial" | "private">(
+    "commercial",
   );
+  const [activeSubTab, setActiveSubTab] = useState<
+    "bespoke" | "b2c-kitchens"
+  >("bespoke");
   const [filters, setFilters] = useState<{
     category: string | null;
     location: string | null;
@@ -309,8 +315,13 @@ console.log("projects 299", projects);
   const filtered = useMemo(
     () =>
       projects.filter((p) => {
-        if (activeTab === "private" && p.propertyType === "Villa") return false;
-        if (activeTab === "retail" && p.propertyType !== "Villa") return false;
+        if (activeTab === "commercial" && p.propertyType === "Villa") return false;
+        if (activeTab === "private" && p.propertyType !== "Villa") return false;
+        if (
+          activeTab === "private" &&
+          (p.privateGroup ?? "b2c-kitchens") !== activeSubTab
+        )
+          return false;
         if (filters.category && p.propertyTypeKey !== filters.category)
           return false;
         if (filters.location && p.locationKey !== filters.location)
@@ -324,7 +335,7 @@ console.log("projects 299", projects);
           return false;
         return true;
       }),
-    [projects, filters, activeTab],
+    [projects, filters, activeTab, activeSubTab],
   );
 
   const hasActiveFilter = Object.values(filters).some(Boolean);
@@ -350,7 +361,7 @@ console.log("projects 299", projects);
         <Tabs
           value={activeTab}
           onValueChange={(v) => {
-            setActiveTab(v as "private" | "retail");
+            setActiveTab(v as "commercial" | "private");
             setVisibleCount(INITIAL_COUNT);
           }}
         >
@@ -360,13 +371,13 @@ console.log("projects 299", projects);
               className="w-auto h-auto rounded-none bg-transparent p-0 gap-6"
             >
               <TabsTrigger
-                value="private"
+                value="commercial"
                 className="rounded-full border border-white/25 px-8 py-3.5 text-sm font-semibold text-white/50 transition-colors duration-200 after:hidden hover:bg-white/10 hover:text-white data-active:border-white data-active:bg-white/10 data-active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 Commercial
               </TabsTrigger>
               <TabsTrigger
-                value="retail"
+                value="private"
                 className="rounded-full border border-white/25 px-8 py-3.5 text-sm font-semibold text-white/50 transition-colors duration-200 after:hidden hover:bg-white/10 hover:text-white data-active:border-white data-active:bg-white/10 data-active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 Private
@@ -374,11 +385,36 @@ console.log("projects 299", projects);
             </TabsList>
           </div>
 
-          {(["private", "retail"] as const).map((tab) => (
+          {(["commercial", "private"] as const).map((tab) => (
             <TabsContent key={tab} value={tab} className="mt-0">
               <div>
-              {tab === "private" ? commercialStatsBarNode : retailStatsBarNode}
-              {tab === "private" && awardsNode}
+              {tab === "commercial" ? commercialStatsBarNode : retailStatsBarNode}
+              {tab === "commercial" && awardsNode}
+
+              {tab === "private" && (
+                <div className="flex flex-wrap gap-3 border-b border-white/10 px-4 py-5 sm:px-8 lg:px-12">
+                  {(["bespoke", "b2c-kitchens"] as const).map((sub) => (
+                    <button
+                      key={sub}
+                      type="button"
+                      onClick={() => {
+                        setActiveSubTab(sub);
+                        setVisibleCount(INITIAL_COUNT);
+                      }}
+                      aria-pressed={activeSubTab === sub}
+                      className={cn(
+                        "rounded-full border px-6 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+                        activeSubTab === sub
+                          ? "border-white bg-white/10 text-white"
+                          : "border-white/25 text-white/50 hover:bg-white/10 hover:text-white",
+                      )}
+                    >
+                      {sub === "bespoke" ? "Bespoke" : "B2C Kitchens"}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* ── Header: heading + filters ── */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-4 py-6 sm:px-8 lg:px-12">
                 <h2
@@ -480,7 +516,7 @@ console.log("projects 299", projects);
                   </button>
                 </div>
               )}
-              {tab === "retail" && retailBeforeAfterNode}
+              {tab === "private" && retailBeforeAfterNode}
               </div>
             </TabsContent>
           ))}
