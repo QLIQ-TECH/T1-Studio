@@ -31,6 +31,12 @@ const cardVariants = {
 
 const INITIAL_COUNT = 3;
 
+// `propertyType` is the backend's localized category text — already
+// translated server-side based on the active locale, so the "Villa" check
+// that drives the Commercial/Private split must accept both the English
+// and Arabic labels, or every card disappears from the Private tab on /ar.
+const VILLA_LABELS = new Set(["Villa", "فيلا"]);
+
 const CARD_WIDTHS = [
   "lg:w-[58%] lg:justify-self-end",
   "lg:w-[88%] lg:justify-self-start",
@@ -353,8 +359,8 @@ console.log("projects 299", projects);
   const filtered = useMemo(
     () =>
       projects.filter((p) => {
-        if (activeTab === "commercial" && p.propertyType === "Villa") return false;
-        if (activeTab === "private" && p.propertyType !== "Villa") return false;
+        if (activeTab === "commercial" && VILLA_LABELS.has(p.propertyType)) return false;
+        if (activeTab === "private" && !VILLA_LABELS.has(p.propertyType)) return false;
         if (
           activeTab === "private" &&
           (p.privateGroup ?? "b2c-kitchens") !== activeSubTab
