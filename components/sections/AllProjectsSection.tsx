@@ -2,11 +2,12 @@
 
 import { useRef, useState, useMemo } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Images } from "lucide-react";
 import { Link } from "@/app/i18n/navigation";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { ProjectGalleryLightbox } from "@/components/sections/ProjectGalleryLightbox";
 
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,9 @@ export interface ProjectItem {
   description: string;
   kitchens?: number;
   image: { src: string; alt: string };
+  // Optional additional photos. When non-empty, clicking the card's image
+  // opens a scrollable lightbox instead of navigating via `href`.
+  gallery?: { src: string; alt: string }[];
   href: string;
   locationKey: string;
   serviceKeys: string[];
@@ -111,11 +115,14 @@ function Badge({ label }: { label: string }) {
 function FeaturedCard({
   project,
   viewCaseStudyLabel,
+  onOpenGallery,
 }: {
   project: ProjectItem;
   viewCaseStudyLabel: string;
+  onOpenGallery: (project: ProjectItem) => void;
 }) {
-  console.log("project", project);
+  const hasGallery = (project.gallery?.length ?? 0) > 0;
+
   return (
     <>
       {/* Image — col 1, stretches to row height via CSS Grid */}
@@ -124,13 +131,41 @@ function FeaturedCard({
         style={{ aspectRatio: "4 / 5" }}
       >
         {project.image.src ? (
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            fill
-            sizes="(max-width: 1024px) 100vw, 33vw"
-            className="object-cover"
-          />
+          hasGallery ? (
+            <button
+              type="button"
+              onClick={() => onOpenGallery(project)}
+              aria-label={`View ${project.gallery!.length} photos of ${project.title}`}
+              className="group absolute inset-0 focus-visible:outline-none"
+            >
+              <Image
+                src={project.image.src}
+                alt={project.image.alt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 33vw"
+                className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/0 text-white opacity-0 transition-all duration-300 group-hover:bg-black/50 group-hover:opacity-100 group-focus-visible:bg-black/50 group-focus-visible:opacity-100"
+              >
+                <span className="flex size-12 items-center justify-center rounded-full border border-white/40 bg-black/30 backdrop-blur-sm">
+                  <Images className="size-5" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-medium">
+                  View {project.gallery!.length} Photos
+                </span>
+              </div>
+            </button>
+          ) : (
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              fill
+              sizes="(max-width: 1024px) 100vw, 33vw"
+              className="object-cover"
+            />
+          )
         ) : (
           <div className="absolute inset-0 bg-white/5" />
         )}
@@ -298,6 +333,9 @@ export function AllProjectsSection({
   const [activeSubTab, setActiveSubTab] = useState<
     "bespoke" | "b2c-kitchens"
   >("bespoke");
+  const [galleryProject, setGalleryProject] = useState<ProjectItem | null>(
+    null,
+  );
   const [filters, setFilters] = useState<{
     category: string | null;
     location: string | null;
@@ -497,6 +535,7 @@ console.log("projects 299", projects);
                           key={item.id}
                           project={item}
                           viewCaseStudyLabel={viewCaseStudyLabel}
+                          onOpenGallery={setGalleryProject}
                         />
                       ))}
                     </div>
@@ -522,6 +561,17 @@ console.log("projects 299", projects);
           ))}
         </Tabs>
       </div>
+
+      <AnimatePresence>
+        {galleryProject && (
+          <ProjectGalleryLightbox
+            images={galleryProject.gallery ?? []}
+            initialIndex={0}
+            title={galleryProject.title}
+            onClose={() => setGalleryProject(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

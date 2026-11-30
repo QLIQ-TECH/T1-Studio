@@ -679,6 +679,9 @@ export interface CmsBlogProjectItem {
   location: string;
   shortDescription: string;
   image: CmsImage;
+  // Optional additional photos — when non-empty, clicking the card opens a
+  // scrollable lightbox gallery instead of linking out.
+  gallery?: CmsImage[];
   href: string;
   locationKey: string;
   serviceKeys: string[];

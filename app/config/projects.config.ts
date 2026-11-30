@@ -78,6 +78,12 @@ export const mapProjectItems = (
         src: p.image?.url || "",
         alt: getText(p.image?.alt, locale),
       },
+      gallery: (p.gallery ?? [])
+        .filter((img) => Boolean(img?.url))
+        .map((img) => ({
+          src: img.url,
+          alt: getText(img.alt, locale) || getText(p.title, locale),
+        })),
       href: p.href || `/projects/${p.slug}`,
       locationKey: p.location || "",
       serviceKeys: [] as string[],
