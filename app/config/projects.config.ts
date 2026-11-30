@@ -1,4 +1,3 @@
-import { resolvePersonName } from "@/lib/testimonial-author";
 import type {
   CmsBlogListingSection,
   CmsProjectsFilters,
@@ -132,7 +131,7 @@ export const mapProjectsTestimonials = (
     .map((item, index) => ({
       id: index,
       name: getText(item.clientName, locale),
-      role: resolvePersonName(getText(item.personName, locale)),
+      role: getText(item.personName, locale),
       quote: getText(item.testimonial, locale),
       image: item.image?.url || "",
     })),
@@ -230,7 +229,7 @@ export const mapProjectTestimonials = (
       return {
         quote: getText(item.quote, locale),
         author,
-        authorRole: resolvePersonName(getText(item.personName, locale)),
+        authorRole: getText(item.personName, locale),
         image: {
           src: item.image?.url || "",
           alt: getText(item.image?.alt, locale) || author,
